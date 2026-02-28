@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Sport {
+  BASEBALL
+  BASKETBALL
+  FOOTBALL
+  HOCKEY
+  SOCCER
+  POKEMON
+  MAGIC_THE_GATHERING
+  YUGIOH
+  OTHER
+}
+
+enum CardCondition {
+  MINT
+  NEAR_MINT
+  EXCELLENT
+  GOOD
+  FAIR
+  POOR
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+// ---------------------------------------------------------------------------
+// Models
+// ---------------------------------------------------------------------------
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  name         String
+  passwordHash String   @map("password_hash")
+  avatarUrl    String?  @map("avatar_url")
+  bio          String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  cards     Card[]     @relation("SellerCards")
+  cartItems CartItem[]
+  orders    Order[]    @relation("BuyerOrders")
+
+  @@map("users")
+}
+
+model Card {
+  id          String        @id @default(uuid()) @db.Uuid
+  title       String
+  description String?
+  sport       Sport
+  year        Int
+  brand       String
+  playerName  String        @map("player_name")
+  condition   CardCondition
+  price       Decimal       @db.Decimal(10, 2)
+  imageUrl    String?       @map("image_url")
+  quantity    Int           @default(1)
+  featured    Boolean       @default(false)
+  sellerId    String        @map("seller_id") @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  // Relations
+  seller     User        @relation("SellerCards", fields: [sellerId], references: [id])
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@index([sellerId])
+  @@index([sport])
+  @@index([condition])
+  @@index([featured])
+  @@index([price])
+  @@index([year])
+  @@index([playerName])
+  @@map("cards")
+}
+
+model CartItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  cardId    String   @map("card_id") @db.Uuid
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  card Card @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cardId])
+  @@index([userId])
+  @@index([cardId])
+  @@map("cart_items")
+}
+
+model Order {
+  id              String      @id @default(uuid()) @db.Uuid
+  buyerId         String      @map("buyer_id") @db.Uuid
+  status          OrderStatus @default(PENDING)
+  totalAmount     Decimal     @map("total_amount") @db.Decimal(10, 2)
+  shippingAddress String      @map("shipping_address")
+  stripePaymentId String?     @map("stripe_payment_id")
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+
+  // Relations
+  buyer User        @relation("BuyerOrders", fields: [buyerId], references: [id])
+  items OrderItem[]
+
+  @@index([buyerId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id              String  @id @default(uuid()) @db.Uuid
+  orderId         String  @map("order_id") @db.Uuid
+  cardId          String  @map("card_id") @db.Uuid
+  quantity        Int
+  priceAtPurchase Decimal @map("price_at_purchase") @db.Decimal(10, 2)
+
+  // Relations
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  card  Card  @relation(fields: [cardId], references: [id])
+
+  @@index([orderId])
+  @@index([cardId])
+  @@map("order_items")
+}
