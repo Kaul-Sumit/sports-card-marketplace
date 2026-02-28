@@ -55,7 +55,7 @@ function toCardData(card: (typeof mockCards)[number]): CardData {
     sport: sportLabels[card.sport as Sport] ?? card.sport,
     condition: conditionDisplayMap[card.condition] ?? 'Good',
     price: card.price,
-    imageUrl: card.imageUrl ?? 'https://placehold.co/400x560/1a1a2e/ffffff?text=Card',
+    imageUrl: card.imageUrl ?? '/images/cards/mickey-mantle.svg',
     featured: card.featured,
   };
 }
@@ -106,7 +106,7 @@ export default function CardDetailPage() {
   const condVariant = conditionBadgeVariant[card.condition as CardCondition] ?? 'default';
   const sportLabel = sportLabels[card.sport as Sport] ?? card.sport;
   const sportVariant = sportBadgeVariant[card.sport as Sport] ?? 'default';
-  const imageUrl = card.imageUrl ?? 'https://placehold.co/400x560/1a1a2e/ffffff?text=Card';
+  const imageUrl = card.imageUrl ?? '/images/cards/mickey-mantle.svg';
 
   const handleAddToCart = () => {
     addItem({

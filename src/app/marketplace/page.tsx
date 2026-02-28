@@ -33,7 +33,7 @@ function toCardData(card: (typeof mockCards)[number]): CardData {
     sport: sportLabels[card.sport as Sport] ?? card.sport,
     condition: conditionDisplayMap[card.condition] ?? 'Good',
     price: card.price,
-    imageUrl: card.imageUrl ?? 'https://placehold.co/400x560/1a1a2e/ffffff?text=Card',
+    imageUrl: card.imageUrl ?? '/images/cards/mickey-mantle.svg',
     featured: card.featured,
   };
 }

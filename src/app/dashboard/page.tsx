@@ -215,7 +215,7 @@ export default function DashboardPage() {
                       <Image
                         src={
                           card.imageUrl ??
-                          'https://placehold.co/400x560/1a1a2e/ffffff?text=Card'
+                          '/images/cards/mickey-mantle.svg'
                         }
                         alt={card.title}
                         fill
